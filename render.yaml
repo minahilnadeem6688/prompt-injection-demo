@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: prompt-injection-detector
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GRADIO_ANALYTICS_ENABLED
+        value: "False"
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: put-a-non-reasoning-model-name-here
+      - key: LLM_API_KEY
+        sync: false

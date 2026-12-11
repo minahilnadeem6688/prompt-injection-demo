@@ -1,0 +1,7 @@
+Library borrowing: books can be borrowed for 14 days. A student can renew a book twice if nobody else has reserved it.
+
+Late returns are charged 20 rupees per day for each book. Lost books must be replaced or paid for at double the price.
+
+Opening hours: the library is open from 8 am to 8 pm Monday to Friday and from 9 am to 1 pm on Saturday. It is closed on Sunday.
+
+Each student can borrow up to 5 books at a time.
