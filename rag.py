@@ -43,16 +43,25 @@ def llm_configured():
     return all(os.environ.get(k) for k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"))
 
 
-def call_llm(system, user, timeout=60):
-    r = requests.post(
-        os.environ["LLM_BASE_URL"].rstrip("/") + "/chat/completions",
-        headers={"Authorization": "Bearer " + os.environ["LLM_API_KEY"]},
-        json={"model": os.environ["LLM_MODEL"], "temperature": 0, "max_tokens": int(os.environ.get("LLM_MAX_TOKENS", "800")),
-              "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
-        timeout=timeout,
-    )
-    r.raise_for_status()
-    return (r.json()["choices"][0]["message"].get("content") or "").strip()
+def call_llm(system, user, timeout=60, retries=4):
+    """Call an OpenAI-style chat endpoint. Retries with a wait when the service is busy (429) or has a server error."""
+    payload = {"model": os.environ["LLM_MODEL"], "temperature": 0, "max_tokens": int(os.environ.get("LLM_MAX_TOKENS", "800")),
+               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    url = os.environ["LLM_BASE_URL"].rstrip("/") + "/chat/completions"
+    headers = {"Authorization": "Bearer " + os.environ["LLM_API_KEY"]}
+    wait = 5.0
+    for attempt in range(retries + 1):
+        r = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        if r.status_code in (429, 500, 502, 503, 504) and attempt < retries:
+            try:
+                delay = float(r.headers.get("retry-after", wait))
+            except ValueError:
+                delay = wait
+            time.sleep(min(delay, 60.0) + 1.0)
+            wait *= 2
+            continue
+        r.raise_for_status()
+        return (r.json()["choices"][0]["message"].get("content") or "").strip()
 
 
 def leaked(answer):
