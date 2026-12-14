@@ -145,9 +145,9 @@ LLM_MODEL = "qwen/qwen3.8-27b"
 - The chatbot documents and the secret staff code are made up for the demonstration.
 - Do not paste real passwords or personal data into the demo.
 
-## Authors
+## Author
 
-**Aleena Sehar** and **Minahil Nadeem**
+**Minahil Nadeem**
 Department of Software Engineering, International Islamic University Islamabad (IIUI), Pakistan
 CS-451 Artificial Intelligence, Fall 2026, supervised by Sir Ahmad Mustafa
 
